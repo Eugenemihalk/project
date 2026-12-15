@@ -1168,3 +1168,9 @@ footer {
 .workspace .avatar {
   flex-shrink: 0;
 }
+
+.collaboration-panel, .conflict-panel { padding: 20px; margin-bottom: 20px; border: 1px solid #d5dad4; border-radius: 12px; background: #f5f8f3; }
+.conflict-panel { background: #fff5df; border-color: #dfb55d; }
+.conflict-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.typing-indicator { min-height: 1.5em; color: #536247; }
+fieldset.editor-fields { border: 0; min-width: 0; }

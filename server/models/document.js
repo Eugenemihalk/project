@@ -4,6 +4,7 @@ module.exports = (sequelize, DataTypes) => sequelize.define('Document', {
     autoIncrement: true,
     primaryKey: true,
   },
+  revision: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   title: {
     type: DataTypes.STRING,
     allowNull: false,
@@ -14,9 +15,6 @@ module.exports = (sequelize, DataTypes) => sequelize.define('Document', {
   content: {
     type: DataTypes.TEXT,
     allowNull: false,
-    validate: {
-      notEmpty: true,
-    },
   },
   status: {
     type: DataTypes.STRING,

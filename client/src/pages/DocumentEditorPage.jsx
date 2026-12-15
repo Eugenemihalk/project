@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useDocuments } from '../store/DocumentsContext';
+import CollaborativeEditor from '../realtime/CollaborativeEditor';
 import { NotFound } from '../components/Layout';
 export default function DocumentEditorPage() {
   const { id } = useParams();
   const { documents } = useDocuments();
   const document = documents.find((item) => item.id === id);
   if (id && !document) return <NotFound />;
-  return <Editor key={id ?? 'new'} document={document} />;
+  if (document) return <CollaborativeEditor key={id} document={document} />;
+  return <Editor key="new" />;
 }
 function Editor({ document }) {
   const { addDocument, updateDocument, pending } = useDocuments();

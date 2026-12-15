@@ -10,6 +10,22 @@ const { auth } = require('./middleware/auth');
 const { profile } = require('./controllers/authController');
 
 const app = express();
+const httpServer = require('http').createServer(app);
+const { createRealtimeServer } = require('./realtime/documentServer');
+const repository = require('./realtime/repository');
+const jwt = require('jsonwebtoken');
+const { User } = require('./models');
+const io = createRealtimeServer(httpServer, {
+  repository,
+  authenticate: async (token) => {
+    const claims = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    if (!Number.isInteger(claims.id) || !claims.exp) throw new Error('UNAUTHORIZED');
+    const user = await User.findByPk(claims.id);
+    if (!user) throw new Error('UNAUTHORIZED');
+    return { id: user.id, email: user.email, exp: claims.exp };
+  },
+});
+app.set('io', io);
 const port = process.env.PORT || 7000;
 
 app.use((req, res, next) => {
@@ -49,7 +65,7 @@ app.use((error, req, res, next) => {
 if (require.main === module) {
   sequelize.authenticate()
     .then(() => {
-      app.listen(port, () => {
+      httpServer.listen(port, () => {
         console.log(`Server running on http://localhost:${port}`);
       });
     })
@@ -60,3 +76,5 @@ if (require.main === module) {
 }
 
 module.exports = app;
+
+module.exports.httpServer = httpServer;

@@ -64,16 +64,15 @@ async function createDocument(req, res) {
 
 async function updateDocument(req, res) {
   const id = validateId(req.params.id);
-  validateBody(req.body);
 
-  const [updatedCount] = await Document.update(getDocumentData(req.body), {
-    where: { id },
-  });
-  if (updatedCount === 0) {
-    throw createError('Документ не найден', 404);
-  }
-
-  const document = await Document.findByPk(id);
+  const { validateEdit } = require('../realtime/validation');
+  const repository = require('../realtime/repository');
+  let data;
+  try { data = validateEdit(req.body); }
+  catch (error) { throw createError(error.message, 400); }
+  const document = await repository.save(id, req.body.revision, data);
+  if (!document) throw createError('Документ удалён или изменён. Загрузите актуальную версию', 409);
+  req.app.get('io')?.to(`document:${id}`).emit('document:updated', document);
   res.json(document);
 }
 

@@ -7,6 +7,7 @@ export function DocumentsProvider({ children }) {
   const [storageError, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [version, setVersion] = useState(0);
+  const receiveDocument = useCallback((doc) => setDocuments(prev => prev.map(item => item.id === String(doc.id) ? { ...doc, id: String(doc.id) } : item)), []);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     const controller = new AbortController();
@@ -58,6 +59,7 @@ export function DocumentsProvider({ children }) {
     <DocumentsContext.Provider
       value={{
         documents,
+        receiveDocument,
         isLoading,
         storageError,
         pending,
